@@ -1,10 +1,12 @@
 # SNKWZ Game Recorder V0.1
 
-面向 Mac mini M2 Pro 和 USB HDMI 采集卡的单窗口录制应用。界面采用简体中文，包含实时预览、游戏声音监听、麦克风测试、独立音量和静音、本地实时麦克风降噪，以及 MP4 录制。
+[English](README.md) | [简体中文](README_CN.md)
 
-## 在 Mac 上运行
+A single-window recording application designed for the Mac mini M2 Pro and USB HDMI capture cards. The interface is in Simplified Chinese and features live preview, game audio monitoring, microphone testing, independent volume and mute controls, local real-time microphone noise reduction, and MP4 recording.
 
-需要 Apple Silicon、macOS 14 或更新版本，以及 Xcode 15 或更新版本的 macOS SDK。用原生 ARM64 终端进入项目目录执行：
+## Running on Mac
+
+Requires Apple Silicon, macOS 14 or later, and the macOS SDK included with Xcode 15 or later. Open a native ARM64 terminal, navigate to the project directory, and run:
 
 ```sh
 xcodebuild -version
@@ -12,37 +14,37 @@ bash scripts/build-macos.sh
 bash scripts/run-macos.sh
 ```
 
-构建输出为 `build/SNKWZ Game Recorder.app`。脚本核对 ARM64 架构和签名。默认使用本机临时签名，可双击生成的应用。已有实例启动时，运行命令会激活该实例。需要用不同模式重新启动时，先从菜单退出应用。
+The build output is `build/SNKWZ Game Recorder.app`. The scripts verify the ARM64 architecture and code signature. Local ad hoc signing is used by default, and the generated application can be launched by double-clicking it. If an instance is already running, the run command activates that instance. To restart in a different mode, quit the application from the menu first.
 
-无采集卡时可执行以下命令，也可打开窗口右上角的“模拟模式”。
+If no capture card is available, run the following command or enable “Simulation Mode” (模拟模式) in the upper-right corner of the window.
 
 ```sh
 bash scripts/run-macos.sh --simulate
 ```
 
-模拟模式使用动态测试图、440 Hz 模拟游戏音和带噪声及按键脉冲的 660 Hz 模拟麦克风音，经过原生编码和 MP4 写入。窗口显示橙色模拟标识，文件名包含“模拟”。
+Simulation mode uses a dynamic test pattern, a 440 Hz simulated game audio signal, and a 660 Hz simulated microphone signal containing noise and keypress impulses. These signals go through native encoding and MP4 file writing. An orange simulation indicator appears in the window, and the filename contains “模拟” (Simulation).
 
-## 录制
+## Recording
 
-1. 接好主机和采集卡。真实模式首次启动时允许摄像头和麦克风权限。此前拒绝过权限的用户可在系统设置的“隐私与安全性”里授权，再点“刷新”。
-2. 选择采集设备和录制格式。“设备格式”显示设备报告的能力，录制下拉菜单提供 V0.1 支持的选项。“实测 FPS”由收到的视频时间戳计算。
-3. 检查游戏音频和麦克风条。自动匹配不到 HDMI 音频时，从“游戏音频”手动选输入。麦克风可用“测试”读取三秒峰值。监听输出使用 macOS 当前的声音输出设备。
-4. 确认保存位置并点击“开始录制”。默认目录为 `~/Movies/SNKWZ`。停止后等待封装，可在访达中找到成片。录制时拔出所选设备会尝试保存已收到的内容，重连后可开始一段新录制。
+1. Connect the game console and capture card. When launching in real capture mode for the first time, grant camera and microphone permissions. If permissions were previously denied, enable them under **System Settings → Privacy & Security**, then click **Refresh** (刷新).
+2. Select the capture device and recording format. **Device Format** (设备格式) displays the capabilities reported by the device, while the recording dropdown offers the formats supported by V0.1. **Measured FPS** (实测 FPS) is calculated from incoming video timestamps.
+3. Check the game audio and microphone level meters. If HDMI audio cannot be matched automatically, manually select an input under **Game Audio** (游戏音频). Click **Test** (测试) to measure the microphone's peak level over three seconds. Audio monitoring uses the current macOS sound output device.
+4. Confirm the save location and click **Start Recording** (开始录制). The default directory is `~/Movies/SNKWZ`. After stopping, allow the file to finalize, then locate the finished recording in Finder. If a selected device is disconnected during recording, the application attempts to save the content received so far. A new recording can be started after reconnecting the device.
 
-默认目标为 1920 × 1080、60 FPS、Apple 硬件 H.264、20 Mbps、MP4，并包含双声道 AAC 48 kHz、320 kbps 混音轨。1080p 60 不可用时会标出回退，59.94 保留为 59.94。实际码率随编码器和素材变化。
+The default recording target is 1920 × 1080 at 60 FPS, using Apple hardware-accelerated H.264 encoding at 20 Mbps in an MP4 container, with a mixed stereo AAC audio track at 48 kHz and 320 kbps. If 1080p at 60 FPS is unavailable, the fallback is indicated. A frame rate of 59.94 FPS is preserved as 59.94 FPS. Actual bitrate varies depending on the encoder and source content.
 
-## 麦克风降噪
+## Microphone Noise Reduction
 
-默认使用“标准降噪”，也可选择关闭、轻度或强力。AI 降噪开关可快速切换关闭和上一次使用的档位，噪声门与自动音量可单独控制。自动音量启用人声压缩和适量补偿增益，限制器约束麦克风峰值。游戏原声仍通过自己的音量、静音、监听及混音通路。
+**Standard Noise Reduction** (标准降噪) is enabled by default. Other available modes are Off, Light, and Strong. The AI noise reduction toggle allows quick switching between Off and the last-used mode. The noise gate and automatic volume controls can be adjusted independently. Automatic volume enables voice compression and moderate makeup gain, while the limiter controls microphone peaks. Original game audio retains its own volume, mute, monitoring, and mixing signal path.
 
-点麦克风“测试”，连续说话和操作键盘或手柄约三秒，然后用“原始声音”和“降噪声音”试听同一段输入。对比片段留在内存，录制期间暂停试听以免麦克风收回播放声。麦克风电平显示处理、增益和静音后的输出。
+Click **Test** (测试) in the microphone section, then speak continuously while operating a keyboard or controller for approximately three seconds. Use **Original Audio** (原始声音) and **Noise-Reduced Audio** (降噪声音) to listen to the same input before and after processing. Comparison clips are retained in memory. Playback is suspended during recording to prevent the microphone from picking up the playback audio. The microphone level meter displays the output after processing, gain adjustment, and muting.
 
-RNNoise 及模型随源码和应用离线交付，构建和运行均可离线。Windows 上通过了合成音频测试，包括 480 点处理、960 点延迟对齐、四档输出、噪声门、压缩、限幅与引擎异常回退。人声自然度、按键抑制效果和 30 分钟音画同步待 Mac 实机确认。
+RNNoise and its model are bundled with the source code and application. Both building and running the application can be done offline. Synthetic audio tests passed on Windows, covering 480-sample processing, 960-sample latency alignment, four output modes, noise gating, compression, limiting, and fallback in the event of a noise reduction engine error. Voice naturalness, keypress noise suppression, and 30-minute audio/video synchronization remain to be verified on actual Mac hardware.
 
-## 验证状态
+## Validation Status
 
-- 已在 Apple Silicon、macOS 26.2 构建、签名并启动。支持 macOS 14 或更新版本。
-- 模拟录制和 AVerMedia Live Gamer Ultra 2.1 实机短录均生成了 1080p H.264 MP4 与 48 kHz 双声道 AAC。
-- RNNoise C 回归和单声道、双声道、四声道 PCM 合成测试通过。Swift XCTest 需安装完整 Xcode。长时间音画同步和硬件覆盖见实机测试清单。
+- Successfully built, signed, and launched on Apple Silicon running macOS 26.2. Supports macOS 14 or later.
+- Both simulated recording and short recordings using an actual AVerMedia Live Gamer Ultra 2.1 capture card produced 1080p H.264 MP4 files with 48 kHz stereo AAC audio.
+- RNNoise C regression tests and synthetic mono, stereo, and four-channel PCM tests passed. Swift XCTest requires a full Xcode installation. See the hardware test checklist for long-duration audio/video synchronization and hardware coverage.
 
-[开发和构建说明](docs/DEVELOPMENT.md) · [Mac 封装与复测](docs/MAC-PACKAGING-20261203.md) · [硬件测试清单](docs/HARDWARE-TEST.md) · [开源依赖](docs/OPEN-SOURCE.md)
+[Development and Build Guide](docs/DEVELOPMENT.md) · [Mac Packaging and Retesting](docs/MAC-PACKAGING-20261203.md) · [Hardware Test Checklist](docs/HARDWARE-TEST.md) · [Open-Source Dependencies](docs/OPEN-SOURCE.md)
